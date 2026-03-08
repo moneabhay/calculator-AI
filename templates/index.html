@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        input { width: 80px; margin: 0 5px; }
+        button { margin: 0 5px; }
+    </style>
+</head>
+<body>
+    <h1>Calculator</h1>
+    <input id="a" type="number" step="any" placeholder="A">
+    <input id="b" type="number" step="any" placeholder="B">
+    <br><br>
+    <button onclick="compute('add')">+</button>
+    <button onclick="compute('subtract')">-</button>
+    <button onclick="compute('multiply')">×</button>
+    <button onclick="compute('divide')">÷</button>
+    <p id="result"></p>
+
+    <script>
+        async function compute(op) {
+            const a = document.getElementById('a').value;
+            const b = document.getElementById('b').value;
+            const resElem = document.getElementById('result');
+            try {
+                const resp = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({operation: op, a: a, b: b})
+                });
+                const data = await resp.json();
+                if (resp.ok) {
+                    resElem.textContent = data.result;
+                } else {
+                    resElem.textContent = 'Error: ' + data.error;
+                }
+            } catch (err) {
+                resElem.textContent = 'Network error';
+            }
+        }
+    </script>
+</body>
+</html>
